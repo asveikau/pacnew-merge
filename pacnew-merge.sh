@@ -1,7 +1,8 @@
 #!/bin/sh
 # Script to aid merging of .pacnew files on Arch Linux
+#                    ALSO: .pkgnew on FreeBSD
 #
-# Copyright (c) 2020 Andrew Sveikauskas
+# Copyright (c) 2020, 2026 Andrew Sveikauskas
 #
 # Permission to use, copy, modify, and distribute this software for any
 # purpose with or without fee is hereby granted, provided that the above
@@ -17,10 +18,13 @@
 
 set -e -o pipefail
 
+suffix=pacnew
+[ "`uname -s`" = FreeBSD ] && suffix=pkgnew
+
 find_pacnews() {
    for dir in /etc /usr/local/etc /var; do
-      find "$dir" -name '*.pacnew'
-   done | grep '.pacnew$' | sed -e 's/\.pacnew$//' || true
+      find "$dir" -name "*.$suffix"
+   done | grep ".$suffix"'$' | sed -e 's/\.[^.]*$//' || true
 }
 
 prompt() {
@@ -152,5 +156,5 @@ fi
 
 find_pacnews | while read file; do
    echo Found pacnew for: $file
-   merge_file "$file" "$file.pacnew"
+   merge_file "$file" "$file.$suffix"
 done
