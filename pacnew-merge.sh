@@ -18,7 +18,7 @@
 set -e -o pipefail
 
 find_pacnews() {
-   for dir in /etc /usr /var; do
+   for dir in /etc /usr/local/etc /var; do
       find "$dir" -name '*.pacnew'
    done | grep '.pacnew$' | sed -e 's/\.pacnew$//' || true
 }
