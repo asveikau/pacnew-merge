@@ -18,13 +18,37 @@
 
 set -e -o pipefail
 
+sys="`uname -s`"
+
 suffix=pacnew
-[ "`uname -s`" = FreeBSD ] && suffix=pkgnew
+[ "$sys" = FreeBSD ] && suffix=pkgnew
 
 find_pacnews() {
    for dir in /etc /usr/local/etc /var; do
       find "$dir" -name "*.$suffix"
    done | grep ".$suffix"'$' | sed -e 's/\.[^.]*$//' || true
+}
+
+get_mode() {
+   case $sys in
+   FreeBSD)
+      stat -f '%Lp' "$1"
+      ;;
+   *)
+      stat -c '%a' "$1"
+      ;;
+   esac
+}
+
+get_user_group() {
+   case $sys in
+   FreeBSD)
+      stat -f '%Su:%Sg' "$1"
+      ;;
+   *)
+      stat -c '%U:%G' "$1"
+      ;;
+   esac
 }
 
 prompt() {
@@ -108,8 +132,8 @@ merge_file() {
             echo Merged file does not exist.  Try \'m\'.
             continue
          fi
-         chmod `stat -c '%a' "$old"` "$merged"
-         chown `stat -c '%U:%G' "$old"` "$merged"
+         chmod `get_mode "$old"` "$merged"
+         chown `get_user_group "$old"` "$merged"
          mv "$merged" "$old"
          merged=""
          rm "$new"
